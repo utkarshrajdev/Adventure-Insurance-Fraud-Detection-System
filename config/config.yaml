@@ -1,0 +1,112 @@
+# ============================================================
+# Adventure Insurance Fraud Detection — Configuration
+# ============================================================
+
+project:
+  name: "Adventure Insurance Fraud Detector"
+  version: "1.0.0"
+  seed: 42
+
+# ── Data ────────────────────────────────────────────────────
+data:
+  synthetic_samples: 10000
+  fraud_ratio: 0.15          # 15% fraud prevalence
+  val_split: 0.15
+  test_split: 0.15
+  image_size: [224, 224]
+  max_text_length: 512
+  telemetry_seq_len: 100
+  tabular_features: 38
+
+# ── Visual Model (ResNet50) ──────────────────────────────────
+visual_model:
+  backbone: "resnet50"
+  pretrained: true
+  embedding_dim: 512
+  dropout: 0.3
+  freeze_until_layer: "layer3"
+  learning_rate: 0.0001
+  epochs: 20
+  batch_size: 32
+
+# ── Text Model (DistilBERT) ──────────────────────────────────
+text_model:
+  backbone: "distilbert-base-uncased"
+  embedding_dim: 768
+  dropout: 0.2
+  learning_rate: 0.00002
+  epochs: 10
+  batch_size: 16
+
+# ── Telemetry Model (Bi-LSTM) ────────────────────────────────
+telemetry_model:
+  input_features: 6          # lat, lon, alt, speed, vspeed, timestamp_delta
+  hidden_size: 128
+  num_layers: 2
+  embedding_dim: 256
+  dropout: 0.25
+  bidirectional: true
+  learning_rate: 0.001
+  epochs: 30
+  batch_size: 64
+
+# ── Tabular Model (TabNet) ───────────────────────────────
+tabular_model:
+  input_dim: 38
+  embedding_dim: 128
+  n_d: 64                    # Width of the decision step
+  n_a: 64                    # Width of the attention embedding
+  n_steps: 5                 # Number of steps in the architecture
+  gamma: 1.3
+  learning_rate: 0.02
+  epochs: 50
+  batch_size: 256
+
+# ── Meta-Learner (XGBoost) ───────────────────────────────────
+meta_learner:
+  fusion_dim: 2988           # 512 + 768 + 256 + 128 + 324 (extras)
+  # Bayesian optimization search space
+  bayes_opt:
+    n_trials: 100
+    n_startup_trials: 20
+  xgboost_params:
+    max_depth: [3, 10]
+    learning_rate: [0.01, 0.3]
+    n_estimators: [100, 1000]
+    subsample: [0.6, 1.0]
+    colsample_bytree: [0.6, 1.0]
+    min_child_weight: [1, 10]
+    scale_pos_weight: 5.67   # Adjusted for 15% fraud ratio
+
+# ── Inference ────────────────────────────────────────────────
+inference:
+  latency_target_ms: 100
+  quantization: true         # INT8 quantization for speed
+  batch_mode: false
+  confidence_threshold: 0.5
+  high_risk_threshold: 0.8   # Auto-flag threshold
+
+# ── Explainability (SHAP) ────────────────────────────────────
+explainability:
+  enabled: true
+  background_samples: 100
+  max_display_features: 20
+  output_format: "html"      # html | json | png
+
+# ── AWS SageMaker ────────────────────────────────────────────
+aws:
+  region: "ap-south-1"       # Mumbai (IRDAI compliance)
+  s3_bucket: "fraud-detection-artifacts"
+  kinesis_stream: "insurance-claims-stream"
+  sagemaker:
+    instance_type: "ml.g4dn.xlarge"
+    instance_count: 2
+    model_name: "fraud-detection-ensemble"
+
+# ── Paths ────────────────────────────────────────────────────
+paths:
+  data_dir: "data/processed"
+  synthetic_dir: "data/synthetic"
+  models_dir: "models/saved"
+  logs_dir: "logs"
+  reports_dir: "reports"

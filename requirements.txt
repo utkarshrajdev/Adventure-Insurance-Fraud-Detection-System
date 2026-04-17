@@ -1,0 +1,46 @@
+# ============================================================
+# Adventure Insurance Fraud Detection — Python Requirements
+# ============================================================
+
+# ── Deep Learning ────────────────────────────────────────────
+torch>=2.1.0
+torchvision>=0.16.0
+transformers>=4.36.0      # DistilBERT
+tokenizers>=0.15.0
+
+# ── Gradient Boosting / Meta-Learner ─────────────────────────
+xgboost>=2.0.0
+optuna>=3.4.0              # Bayesian hyperparameter optimization
+scikit-learn>=1.3.0
+
+# ── Data Processing ──────────────────────────────────────────
+numpy>=1.24.0
+pandas>=2.0.0
+pyarrow>=14.0.0            # For parquet files
+
+# ── Explainability ───────────────────────────────────────────
+shap>=0.43.0
+matplotlib>=3.7.0
+seaborn>=0.12.0
+
+# ── API / Serving ────────────────────────────────────────────
+fastapi>=0.104.0
+uvicorn[standard]>=0.24.0
+pydantic>=2.4.0
+
+# ── AWS ──────────────────────────────────────────────────────
+boto3>=1.28.0
+sagemaker>=2.190.0
+
+# ── Utilities ────────────────────────────────────────────────
+pyyaml>=6.0
+tqdm>=4.66.0
+joblib>=1.3.0
+Pillow>=10.0.0
+
+# ── Testing ──────────────────────────────────────────────────
+pytest>=7.4.0
+pytest-asyncio>=0.21.0
+
+# ── Federated Learning (Future) ──────────────────────────────
+# flwr>=1.6.0              # Flower framework (uncomment when needed)
