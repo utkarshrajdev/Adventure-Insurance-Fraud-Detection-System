@@ -16,6 +16,25 @@ A multimodal stacking ensemble that detects fraud in adventure sports insurance 
 
 ---
 
+## End-to-End Presentation Flow (UI-First)
+
+Use this when presenting the complete system in a demo or viva.
+
+1. **Open architecture context**  
+   Explain the 4 modalities (Image/Text/GPS/Tabular) and the fusion meta-learner.
+2. **Show backend is live**  
+   Open `http://127.0.0.1:8000/docs` and call `GET /health`.
+3. **Show UI workflow**  
+   Open `http://localhost:3000` and walk through claim submission.
+4. **Show prediction output visually**  
+   Highlight fraud probability, risk tier, per-modality contribution, and adjuster notes.
+5. **Close with reliability checks**  
+   Run `python test_api.py` and mention pass summary.
+
+Presentation tip: Keep the UI on-screen while narrating model decisions so the process feels visual and product-oriented, not script-only.
+
+---
+
 ## Project Structure
 
 ```
@@ -83,24 +102,63 @@ fraud_detection/
 ## Quick Start
 
 ```bash
-# 1. Install dependencies
+# 1. Create and activate virtual environment
+python3 -m venv venv
+source venv/bin/activate
+
+# 2. Install dependencies
 pip install -r requirements.txt
 
-# 2. Generate synthetic training data
+# 3. Generate synthetic training data
 python data/synthetic_generator.py
 
-# 3. Train all base models
+# 4. Train all base models
 python train.py --mode base
 
-# 4. Train meta-learner
+# 5. Train meta-learner
 python train.py --mode meta
 
-# 5. Run inference on a claim
-python inference.py --claim_id CLAIM_001
+# 6. Start backend API
+python -m uvicorn inference:app --host 127.0.0.1 --port 8000
 
-# 6. Deploy to AWS SageMaker
+# 7. In a new terminal, run API tests
+source venv/bin/activate
+python test_api.py
+
+# 8. (Optional) Deploy to AWS SageMaker
 python pipeline/deploy_sagemaker.py
 ```
+
+---
+
+## Visual Demo Walkthrough (Recommended)
+
+### 1) Start backend
+
+```bash
+source venv/bin/activate
+python -m uvicorn inference:app --host 127.0.0.1 --port 8000
+```
+
+### 2) Start frontend
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+### 3) Present end-to-end in browser
+
+- Backend docs: `http://127.0.0.1:8000/docs`
+- UI app: `http://localhost:3000`
+- Demo sequence:
+  - Submit a claim in UI
+  - Show live fraud result card
+  - Explain per-modality signals and risk tier
+  - Validate API health and predict endpoints in Swagger
+
+For detailed local runbook, see `LOCAL_TESTING.md` and `FULL_STACK_GUIDE.md`.
 
 ---
 

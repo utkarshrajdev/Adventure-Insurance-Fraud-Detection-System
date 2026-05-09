@@ -36,6 +36,9 @@ OUTPUT_DIR     = Path(CFG["paths"]["synthetic_dir"])
 IMAGE_SIZE     = tuple(CFG["data"]["image_size"])
 SEQ_LEN        = CFG["data"]["telemetry_seq_len"]
 TAB_FEATURES   = CFG["data"]["tabular_features"]
+# 38 total tabular features in final dataset = 31 base numeric + 7 image metadata fields.
+IMG_META_FEATURES = 7
+BASE_TAB_FEATURES = TAB_FEATURES - IMG_META_FEATURES
 
 # ─────────────────────────────────────────────────────────────────────────────
 # NARRATIVE TEMPLATES
@@ -219,7 +222,9 @@ def generate_tabular_features(is_fraud: bool) -> Dict:
         else random.uniform(0.8, 1.0) * base["coverage_amount"]
     )
 
-    assert len(base) == TAB_FEATURES, f"Expected {TAB_FEATURES} features, got {len(base)}"
+    assert len(base) == BASE_TAB_FEATURES, (
+        f"Expected {BASE_TAB_FEATURES} base features, got {len(base)}"
+    )
     return base
 
 

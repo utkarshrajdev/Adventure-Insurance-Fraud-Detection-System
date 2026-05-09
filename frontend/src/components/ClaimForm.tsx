@@ -1,4 +1,4 @@
-import React from 'react'
+import React, { useRef, useState } from 'react'
 import { useForm } from 'react-hook-form'
 import type { ClaimRequest } from '@types'
 
@@ -8,7 +8,9 @@ interface ClaimFormProps {
 }
 
 const ClaimForm: React.FC<ClaimFormProps> = ({ onSubmit, loading = false }) => {
-  const { register, handleSubmit, formState: { errors } } = useForm<ClaimRequest>({
+  const fileInputRef = useRef<HTMLInputElement | null>(null)
+  const [uploadedFiles, setUploadedFiles] = useState<File[]>([])
+  const { register, handleSubmit, setValue, formState: { errors } } = useForm<ClaimRequest>({
     defaultValues: {
       claim_id: `CLAIM_${Date.now()}`,
       tabular_features: {
@@ -54,8 +56,45 @@ const ClaimForm: React.FC<ClaimFormProps> = ({ onSubmit, loading = false }) => {
     },
   })
 
+  const handleOpenFilePicker = () => {
+    fileInputRef.current?.click()
+  }
+
+  const handleFileSelection = (files: FileList | null) => {
+    if (!files) return
+    setUploadedFiles(Array.from(files))
+  }
+
+  const handleDropFiles: React.DragEventHandler<HTMLDivElement> = (event) => {
+    event.preventDefault()
+    handleFileSelection(event.dataTransfer.files)
+  }
+
   return (
     <form onSubmit={handleSubmit(onSubmit)} className="space-y-6">
+      {/* Identity and policy details */}
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Claim ID</label>
+          <input
+            type="text"
+            {...register('claim_id')}
+            className="input-field"
+            placeholder="CLAIM_12345"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Claimant Age</label>
+          <input
+            type="number"
+            {...register('tabular_features.claimant_age', { valueAsNumber: true })}
+            className="input-field"
+            min={18}
+          />
+        </div>
+      </div>
+
       {/* Claim Narrative */}
       <div>
         <label className="block text-sm font-medium text-gray-900 mb-2">
@@ -73,6 +112,34 @@ const ClaimForm: React.FC<ClaimFormProps> = ({ onSubmit, loading = false }) => {
       {/* Claim Details Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Policy Age (days)</label>
+          <input
+            type="number"
+            {...register('tabular_features.policy_age_days', { valueAsNumber: true })}
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Coverage Amount ($)</label>
+          <input
+            type="number"
+            {...register('tabular_features.coverage_amount', { valueAsNumber: true })}
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Monthly Premium ($)</label>
+          <input
+            type="number"
+            step="0.01"
+            {...register('tabular_features.premium_monthly', { valueAsNumber: true })}
+            className="input-field"
+          />
+        </div>
+
+        <div>
           <label className="block text-sm font-medium text-gray-900 mb-2">Claim Amount ($)</label>
           <input
             type="number"
@@ -84,7 +151,30 @@ const ClaimForm: React.FC<ClaimFormProps> = ({ onSubmit, loading = false }) => {
 
         <div>
           <label className="block text-sm font-medium text-gray-900 mb-2">Incident Date</label>
-          <input type="date" className="input-field" />
+          <input
+            type="date"
+            className="input-field"
+            onChange={(event) => {
+              const selected = event.target.value
+              if (!selected) return
+
+              const incidentDate = new Date(selected)
+              const now = new Date()
+
+              const dayOfWeek = incidentDate.getDay()
+              const hour = incidentDate.getHours()
+              const delayDays = Math.max(
+                0,
+                Math.floor((now.getTime() - incidentDate.getTime()) / (1000 * 60 * 60 * 24))
+              )
+              const season = Math.floor((incidentDate.getMonth() + 3) / 3)
+
+              setValue('tabular_features.incident_day_of_week', dayOfWeek)
+              setValue('tabular_features.incident_hour', hour)
+              setValue('tabular_features.reported_delay_days', delayDays)
+              setValue('tabular_features.season', season)
+            }}
+          />
         </div>
 
         <div>
@@ -121,14 +211,87 @@ const ClaimForm: React.FC<ClaimFormProps> = ({ onSubmit, loading = false }) => {
             className="input-field"
           />
         </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Reported Delay (days)</label>
+          <input
+            type="number"
+            {...register('tabular_features.reported_delay_days', { valueAsNumber: true })}
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">GPS Data Available?</label>
+          <select {...register('tabular_features.gps_data_available', { valueAsNumber: true })} className="input-field">
+            <option value={0}>No</option>
+            <option value={1}>Yes</option>
+          </select>
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">GPS Anomaly Score (0-1)</label>
+          <input
+            type="number"
+            step="0.01"
+            min={0}
+            max={1}
+            {...register('tabular_features.gps_anomaly_score', { valueAsNumber: true })}
+            className="input-field"
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Image Count</label>
+          <input
+            type="number"
+            {...register('tabular_features.img_image_count', { valueAsNumber: true })}
+            className="input-field"
+            min={0}
+          />
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-900 mb-2">Image EXIF Available?</label>
+          <select {...register('tabular_features.img_has_exif', { valueAsNumber: true })} className="input-field">
+            <option value={0}>No</option>
+            <option value={1}>Yes</option>
+          </select>
+        </div>
       </div>
 
       {/* Document Upload */}
       <div>
         <label className="block text-sm font-medium text-gray-900 mb-2">Supporting Documents</label>
-        <div className="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center hover:border-primary-400 transition">
+        <input
+          ref={fileInputRef}
+          type="file"
+          accept=".pdf,.png,.jpg,.jpeg"
+          multiple
+          className="hidden"
+          onChange={(event) => handleFileSelection(event.target.files)}
+        />
+        <div
+          className="border-2 border-dashed border-neutral-300 rounded-lg p-8 text-center hover:border-primary-400 transition cursor-pointer"
+          onClick={handleOpenFilePicker}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={handleDropFiles}
+          role="button"
+          tabIndex={0}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter' || event.key === ' ') {
+              event.preventDefault()
+              handleOpenFilePicker()
+            }
+          }}
+        >
           <p className="text-gray-600">Drag and drop files here, or click to select</p>
           <p className="text-sm text-gray-500">PDF, JPG, PNG up to 10MB each</p>
+          {uploadedFiles.length > 0 && (
+            <p className="text-sm text-primary-700 mt-2">
+              {uploadedFiles.length} file(s) selected: {uploadedFiles.map((file) => file.name).join(', ')}
+            </p>
+          )}
         </div>
       </div>
 

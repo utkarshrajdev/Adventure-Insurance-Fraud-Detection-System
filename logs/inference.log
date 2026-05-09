@@ -55,3 +55,6 @@
 2026-04-17 23:17:21 | ERROR    | inference | Prediction error for CLAIM_TEST_001: 403 Forbidden
 2026-04-17 23:20:24 | INFO     | inference | 🚀 Starting fraud detection service...
 2026-04-17 23:20:25 | INFO     | inference | ✅ Fraud detection service ready
+2026-04-18 00:10:55 | INFO     | inference | 🚀 Starting fraud detection service...
+2026-04-18 00:10:57 | INFO     | inference | ✅ Fraud detection service ready
+2026-04-18 00:14:25 | ERROR    | inference | Prediction error for string: index 3 is out of bounds for dimension 2 with size 1

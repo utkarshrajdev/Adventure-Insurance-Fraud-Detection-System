@@ -1,10 +1,21 @@
-# Full Stack Fraud Detection System - Quick Start Guide
+# Full Stack Fraud Detection System - Presentation and Quick Start Guide
 
 ## 🎯 Overview
 
 This is a complete production-ready stack combining:
 - **Backend**: Python FastAPI with multimodal AI fraud detection
 - **Frontend**: Modern React TypeScript UI for insurance claims
+
+## 🧭 End-to-End Demo Narrative (What to Present)
+
+Use this flow for a clean, visual project presentation:
+
+1. **Problem framing**: insurance fraud requires multimodal analysis.
+2. **System architecture**: 4 base models + XGBoost meta-learner.
+3. **Backend readiness**: show `GET /health` in Swagger.
+4. **UI journey**: submit claim from frontend.
+5. **Decision explainability**: present risk tier + per-modality scores.
+6. **Reliability proof**: run API and integration tests.
 
 ## ⚡ Quick Start (5 minutes)
 
@@ -49,11 +60,43 @@ npm run dev
 
 ✅ Frontend ready at: http://localhost:3000
 
-### Step 3: Test the System
+### Step 3: Test the System (API + UI)
 
 Open your browser:
 1. Backend API Docs: http://127.0.0.1:8000/docs
 2. Frontend App: http://localhost:3000
+
+Then run smoke tests in a separate terminal:
+
+```bash
+source venv/bin/activate
+python test_api.py
+```
+
+Optional full integration run:
+
+```bash
+source venv/bin/activate
+python integration_test.py
+```
+
+## 🖥️ Visual Presentation Mode (Recommended)
+
+### Browser layout for demo
+
+- Left window: `http://localhost:3000` (claim submission and result UI)
+- Right window: `http://127.0.0.1:8000/docs` (live endpoint verification)
+
+### Suggested live script (7-10 minutes)
+
+1. Show architecture block diagram in this doc.
+2. Open Swagger and execute `GET /health`.
+3. In UI, fill and submit one claim.
+4. Read fraud probability and risk tier from UI.
+5. Open `POST /predict` in Swagger and run same payload.
+6. Compare UI output with API response.
+7. Run `python test_api.py` and show all tests passed.
+8. (Optional) Run `python integration_test.py` for contract validation.
 
 ## 📊 Architecture
 
@@ -178,6 +221,33 @@ curl -X POST http://127.0.0.1:8000/predict \
   }'
 ```
 
+### End-to-End Demo Commands (Copy/Paste)
+
+Terminal 1 (backend):
+
+```bash
+cd /Users/utkarshraj/Desktop/Projects/fraud_detection
+source venv/bin/activate
+python -m uvicorn inference:app --host 127.0.0.1 --port 8000
+```
+
+Terminal 2 (frontend):
+
+```bash
+cd /Users/utkarshraj/Desktop/Projects/fraud_detection/frontend
+npm install
+npm run dev
+```
+
+Terminal 3 (verification):
+
+```bash
+cd /Users/utkarshraj/Desktop/Projects/fraud_detection
+source venv/bin/activate
+python test_api.py
+python integration_test.py
+```
+
 ## 📋 Environment Variables
 
 ### Backend
@@ -237,6 +307,7 @@ npm run dev -- --port 3001  # Use different port
 ## 📚 Documentation
 
 - **Backend API**: http://127.0.0.1:8000/docs (interactive Swagger UI)
+- **Local API/backend testing**: See `LOCAL_TESTING.md`
 - **UI Design System**: See `UI_DESIGN_DOCUMENTATION.md`
 - **Frontend README**: See `frontend/README.md`
 - **Setup Report**: See `SETUP_REPORT.md`
